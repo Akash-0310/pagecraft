@@ -14,15 +14,21 @@ const COLOR_THEMES = [
   { name: 'Indigo', primary: '#4f46e5', light: '#eef2ff' },
 ];
 
+// Escape a value for safe use inside an HTML double-quoted attribute
+const attr = (v) => String(v).replace(/"/g, '&quot;');
+
 export default function Generator() {
   const [form, setForm] = useState({
     businessName: '',
     tagline: '',
+    description: '',
     service1: '',
     service2: '',
     service3: '',
     ctaText: 'Get Started',
     colorIndex: 0,
+    logo: '',
+    heroImage: '',
   });
 
   const theme = COLOR_THEMES[form.colorIndex];
@@ -30,6 +36,56 @@ export default function Generator() {
   const handleChange = (e) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
+
+  // Read an uploaded image as a base64 data URI so the downloaded HTML stays self-contained
+  const handleImageUpload = (field) => (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // allow re-selecting the same file later
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('Please choose an image file.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Image is too large. Please use an image under 2MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setForm(prev => ({ ...prev, [field]: reader.result }));
+    reader.readAsDataURL(file);
+  };
+
+  const clearImage = (field) => () => setForm(prev => ({ ...prev, [field]: '' }));
+
+
+  // Plain render helper (not a component) so inputs keep focus across re-renders
+  const imageField = (label, field, hint) => (
+    <div className="form-group">
+      <label>{label}</label>
+      <div className="image-input">
+        <input
+          type="text"
+          placeholder="Paste image URL…"
+          value={form[field].startsWith('data:') ? '' : form[field]}
+          onChange={(e) => setForm(prev => ({ ...prev, [field]: e.target.value }))}
+        />
+        <label className="upload-btn">
+          Upload
+          <input type="file" accept="image/*" onChange={handleImageUpload(field)} hidden />
+        </label>
+      </div>
+      {form[field] && (
+        <div className="image-thumb">
+          <img src={form[field]} alt="preview" />
+          <span className="image-thumb-name">
+            {form[field].startsWith('data:') ? 'Uploaded image' : 'Image from URL'}
+          </span>
+          <button type="button" onClick={clearImage(field)}>Remove</button>
+        </div>
+      )}
+      {hint && <span className="field-hint">{hint}</span>}
+    </div>
+  );
 
   const generateHTML = useCallback(() => {
     const t = COLOR_THEMES[form.colorIndex];
@@ -44,6 +100,8 @@ export default function Generator() {
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Inter',sans-serif;color:#0f172a;line-height:1.7}
 nav{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid #e2e8f0}
+nav .brand{display:flex;align-items:center;gap:12px}
+nav .brand img{height:38px;width:auto;max-width:160px;object-fit:contain;border-radius:8px}
 nav h2{font-size:1.3rem;font-weight:800;color:${t.primary}}
 nav a{padding:10px 24px;background:${t.primary};color:#fff;border-radius:50px;font-weight:600;font-size:.9rem;text-decoration:none;transition:opacity .3s}
 nav a:hover{opacity:.9}
@@ -52,6 +110,8 @@ nav a:hover{opacity:.9}
 .hero p{font-size:1.15rem;color:#475569;max-width:550px;margin:0 auto 32px}
 .hero a{display:inline-block;padding:14px 36px;background:${t.primary};color:#fff;border-radius:50px;font-weight:700;font-size:1rem;text-decoration:none;transition:all .3s}
 .hero a:hover{opacity:.9;transform:translateY(-2px)}
+.hero-img{margin:48px auto 0;max-width:820px}
+.hero-img img{width:100%;height:auto;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.18)}
 .services{padding:70px 32px;max-width:900px;margin:0 auto}
 .services h2{text-align:center;font-size:1.8rem;font-weight:800;margin-bottom:40px;color:${t.primary}}
 .services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
@@ -67,13 +127,17 @@ footer{text-align:center;padding:32px;color:#94a3b8;font-size:.85rem;border-top:
 </head>
 <body>
 <nav>
-  <h2>${form.businessName || 'My Business'}</h2>
+  <div class="brand">
+    ${form.logo ? `<img src="${attr(form.logo)}" alt="${attr(form.businessName || 'My Business')} logo">` : ''}
+    <h2>${form.businessName || 'My Business'}</h2>
+  </div>
   <a href="#services">Services</a>
 </nav>
 <section class="hero">
   <h1>${form.tagline || 'Welcome to Our Business'}</h1>
-  <p>We provide top-quality services to help your business grow and succeed.</p>
+  <p>${form.description || 'We provide top-quality services to help your business grow and succeed.'}</p>
   <a href="#services">${form.ctaText || 'Get Started'}</a>
+  ${form.heroImage ? `<div class="hero-img"><img src="${attr(form.heroImage)}" alt="${attr(form.businessName || 'My Business')}"></div>` : ''}
 </section>
 <section class="services" id="services">
   <h2>Our Services</h2>
@@ -134,7 +198,7 @@ footer{text-align:center;padding:32px;color:#94a3b8;font-size:.85rem;border-top:
       </section>
 
       {/* Generator */}
-      <section className="section generator" style={{ paddingTop: 20 }}>
+      <section className="section generator" id="preview" style={{ paddingTop: 20 }}>
         <div className="container">
           <div className="generator-wrapper">
             {/* Form */}
@@ -151,6 +215,14 @@ footer{text-align:center;padding:32px;color:#94a3b8;font-size:.85rem;border-top:
                   <label>Tagline / Headline</label>
                   <input type="text" name="tagline" placeholder="e.g. We Build Amazing Websites" value={form.tagline} onChange={handleChange} />
                 </div>
+
+                <div className="form-group">
+                  <label>Hero Description</label>
+                  <textarea name="description" placeholder="e.g. We help small businesses grow with beautiful, fast websites." value={form.description} onChange={handleChange} />
+                </div>
+
+                {imageField('Logo', 'logo', 'Shown in the navbar. Upload a file or paste a URL.')}
+                {imageField('Hero Image', 'heroImage', 'A large image below your headline. Upload or paste a URL.')}
 
                 <div className="form-group">
                   <label>Service 1</label>
@@ -210,17 +282,23 @@ footer{text-align:center;padding:32px;color:#94a3b8;font-size:.85rem;border-top:
                   <div className="preview-content">
                     <div className="live-preview-page">
                       <div className="lp-nav" style={{ borderColor: `${theme.primary}15` }}>
-                        <h3 style={{ color: theme.primary }}>{form.businessName || 'Your Business'}</h3>
+                        <div className="lp-brand">
+                          {form.logo && <img className="lp-logo" src={form.logo} alt="logo" />}
+                          <h3 style={{ color: theme.primary }}>{form.businessName || 'Your Business'}</h3>
+                        </div>
                         <button className="lp-cta-btn" style={{ background: theme.primary }}>
                           {form.ctaText || 'Get Started'}
                         </button>
                       </div>
                       <div className="lp-hero" style={{ background: theme.light }}>
                         <h1>{form.tagline || 'Your Amazing Tagline Here'}</h1>
-                        <p>We provide top-quality services to help your business grow.</p>
+                        <p>{form.description || 'We provide top-quality services to help your business grow.'}</p>
                         <a href="#preview" className="lp-main-cta" style={{ background: theme.primary }}>
                           {form.ctaText || 'Get Started'}
                         </a>
+                        {form.heroImage && (
+                          <div className="lp-hero-img"><img src={form.heroImage} alt="hero" /></div>
+                        )}
                       </div>
                       <div className="lp-services">
                         <h2>Our Services</h2>
