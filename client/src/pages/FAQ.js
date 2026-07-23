@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { HiPlus, HiArrowRight } from 'react-icons/hi';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 import { Link } from 'react-router-dom';
 import ScrollAnimation from '../components/ScrollAnimation';
 
@@ -42,6 +43,8 @@ const faqCategories = [
 ];
 
 export default function FAQ() {
+  useDocumentTitle('FAQ');
+
   const [openIndex, setOpenIndex] = useState(null);
 
   const toggle = (idx) => setOpenIndex(prev => prev === idx ? null : idx);

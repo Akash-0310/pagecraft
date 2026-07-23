@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 import { HiArrowRight, HiLightningBolt, HiCode, HiDownload, HiColorSwatch, HiDeviceMobile, HiClock, HiCheck, HiStar } from 'react-icons/hi';
 import { FaRocket } from 'react-icons/fa';
 import ScrollAnimation from '../components/ScrollAnimation';
 
 export default function Home() {
+  useDocumentTitle('Build Landing Pages in Seconds');
+
   const features = [
     { icon: <HiLightningBolt />, title: 'Instant Generation', desc: 'Fill a simple form and watch a stunning landing page materialize before your eyes. No waiting, no complexity — pure speed.' },
     { icon: <HiCode />, title: 'Clean HTML Output', desc: 'Download production-ready, semantic HTML5 with embedded CSS. Zero dependencies, fast load times, SEO-optimized out of the box.' },

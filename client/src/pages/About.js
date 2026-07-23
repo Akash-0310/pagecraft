@@ -1,9 +1,12 @@
 import { HiLightningBolt, HiHeart, HiShieldCheck, HiGlobe, HiSparkles, HiUsers, HiCheck } from 'react-icons/hi';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 import { FaTwitter, FaLinkedinIn, FaGithub } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 import ScrollAnimation from '../components/ScrollAnimation';
 
 export default function About() {
+  useDocumentTitle('About');
+
   const values = [
     { icon: <HiLightningBolt />, title: 'Simplicity First', desc: 'We believe powerful tools should be dead simple. No bloat, no feature overload — just clean, focused results that work.' },
     { icon: <HiHeart />, title: 'Built for Creators', desc: 'Designed for freelancers, solopreneurs, and small businesses who need to move fast and look professional doing it.' },

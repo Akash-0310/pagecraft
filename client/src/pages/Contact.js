@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 import { HiMail, HiLocationMarker, HiPhone, HiClock } from 'react-icons/hi';
 import { FaTwitter, FaLinkedinIn, FaGithub, FaDribbble } from 'react-icons/fa';
 import ScrollAnimation from '../components/ScrollAnimation';
 
 export default function Contact() {
+  useDocumentTitle('Contact');
+
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(false);

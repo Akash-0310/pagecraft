@@ -1,4 +1,5 @@
 import { HiArrowRight } from 'react-icons/hi';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 import { Link } from 'react-router-dom';
 import ScrollAnimation from '../components/ScrollAnimation';
 
@@ -90,6 +91,8 @@ const resources = [
 ];
 
 export default function Resources() {
+  useDocumentTitle('Resources');
+
   return (
     <>
       <div className="page-hero">

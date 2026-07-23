@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 import { HiArrowRight, HiCheck, HiStar } from 'react-icons/hi';
 import { Link } from 'react-router-dom';
 import ScrollAnimation from '../components/ScrollAnimation';
@@ -18,6 +19,8 @@ const COLOR_THEMES = [
 const attr = (v) => String(v).replace(/"/g, '&quot;');
 
 export default function Generator() {
+  useDocumentTitle('Landing Page Generator');
+
   const [form, setForm] = useState({
     businessName: '',
     tagline: '',
