@@ -9,6 +9,7 @@ import About from './pages/About';
 import FAQ from './pages/FAQ';
 import Resources from './pages/Resources';
 import Contact from './pages/Contact';
+import NotFound from './pages/NotFound';
 import './styles/App.css';
 
 function ScrollToTop() {
@@ -31,6 +32,7 @@ function App() {
             <Route path="/faq" element={<FAQ />} />
             <Route path="/resources" element={<Resources />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
         <Footer />
