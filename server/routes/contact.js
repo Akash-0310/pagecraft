@@ -3,13 +3,15 @@ const router = express.Router();
 const Contact = require('../models/Contact');
 
 router.post('/', async (req, res) => {
+  // Destructured outside the try so the catch block below can still log the
+  // submission when the database is unreachable.
+  const { name, email, subject, message } = req.body;
+
+  if (!name || !email || !subject || !message) {
+    return res.status(400).json({ error: 'All fields are required' });
+  }
+
   try {
-    const { name, email, subject, message } = req.body;
-
-    if (!name || !email || !subject || !message) {
-      return res.status(400).json({ error: 'All fields are required' });
-    }
-
     const contact = new Contact({ name, email, subject, message });
     await contact.save();
 
