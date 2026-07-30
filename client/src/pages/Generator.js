@@ -15,8 +15,18 @@ const COLOR_THEMES = [
   { name: 'Indigo', primary: '#4f46e5', light: '#eef2ff' },
 ];
 
-// Escape a value for safe use inside an HTML double-quoted attribute
-const attr = (v) => String(v).replace(/"/g, '&quot;');
+// Escape a value for use as HTML text content. The live preview is JSX and
+// escapes for free, but the downloaded file is assembled by string concatenation
+// — so without this a business name like "Ben & Jerry's" emitted a bare & and a
+// tagline containing "<" broke the document the reader downloaded.
+// Ampersand first, or the entities below get double-escaped.
+const esc = (v) => String(v)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
+
+// Escape a value for use inside an HTML double-quoted attribute.
+const attr = (v) => esc(v).replace(/"/g, '&quot;');
 
 export default function Generator() {
   useDocumentTitle('Landing Page Generator');
@@ -97,7 +107,7 @@ export default function Generator() {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${form.businessName || 'My Business'}</title>
+<title>${esc(form.businessName || 'My Business')}</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -132,25 +142,25 @@ footer{text-align:center;padding:32px;color:#94a3b8;font-size:.85rem;border-top:
 <nav>
   <div class="brand">
     ${form.logo ? `<img src="${attr(form.logo)}" alt="${attr(form.businessName || 'My Business')} logo">` : ''}
-    <h2>${form.businessName || 'My Business'}</h2>
+    <h2>${esc(form.businessName || 'My Business')}</h2>
   </div>
   <a href="#services">Services</a>
 </nav>
 <section class="hero">
-  <h1>${form.tagline || 'Welcome to Our Business'}</h1>
-  <p>${form.description || 'We provide top-quality services to help your business grow and succeed.'}</p>
-  <a href="#services">${form.ctaText || 'Get Started'}</a>
+  <h1>${esc(form.tagline || 'Welcome to Our Business')}</h1>
+  <p>${esc(form.description || 'We provide top-quality services to help your business grow and succeed.')}</p>
+  <a href="#services">${esc(form.ctaText || 'Get Started')}</a>
   ${form.heroImage ? `<div class="hero-img"><img src="${attr(form.heroImage)}" alt="${attr(form.businessName || 'My Business')}"></div>` : ''}
 </section>
 <section class="services" id="services">
   <h2>Our Services</h2>
   <div class="services-grid">
-    ${form.service1 ? `<div class="service-card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div><h3>${form.service1}</h3><p>Professional ${form.service1.toLowerCase()} services tailored to your needs.</p></div>` : ''}
-    ${form.service2 ? `<div class="service-card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><h3>${form.service2}</h3><p>Expert ${form.service2.toLowerCase()} solutions for your business.</p></div>` : ''}
-    ${form.service3 ? `<div class="service-card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div><h3>${form.service3}</h3><p>Reliable ${form.service3.toLowerCase()} to drive your success.</p></div>` : ''}
+    ${form.service1 ? `<div class="service-card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div><h3>${esc(form.service1)}</h3><p>Professional ${esc(form.service1.toLowerCase())} services tailored to your needs.</p></div>` : ''}
+    ${form.service2 ? `<div class="service-card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><h3>${esc(form.service2)}</h3><p>Expert ${esc(form.service2.toLowerCase())} solutions for your business.</p></div>` : ''}
+    ${form.service3 ? `<div class="service-card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div><h3>${esc(form.service3)}</h3><p>Reliable ${esc(form.service3.toLowerCase())} to drive your success.</p></div>` : ''}
   </div>
 </section>
-<footer>&copy; ${new Date().getFullYear()} ${form.businessName || 'My Business'}. All rights reserved.</footer>
+<footer>&copy; ${new Date().getFullYear()} ${esc(form.businessName || 'My Business')}. All rights reserved.</footer>
 </body>
 </html>`;
   }, [form]);
